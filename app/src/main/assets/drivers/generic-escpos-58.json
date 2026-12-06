@@ -1,0 +1,31 @@
+{
+  "id": "generic-escpos-58",
+  "name": "Receipt printer 58 mm (ESC/POS)",
+  "version": 1,
+  "language": "ESCPOS",
+  "color": false,
+  "dpis": [
+    203
+  ],
+  "defaultDpi": 203,
+  "papers": [
+    "ROLL58"
+  ],
+  "minMarginMm": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "duplex": false,
+  "pjl": false,
+  "rollDots": 384,
+  "cut": false,
+  "initHex": "",
+  "finishHex": "",
+  "match": {
+    "cmd": "ESC/?POS",
+    "mdl": "58"
+  },
+  "priority": 36
+}

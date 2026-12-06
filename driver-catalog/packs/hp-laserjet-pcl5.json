@@ -1,0 +1,35 @@
+{
+  "id": "hp-laserjet-pcl5",
+  "name": "HP LaserJet (PCL 5, 600 dpi)",
+  "version": 1,
+  "language": "PCL5",
+  "color": false,
+  "dpis": [
+    300,
+    600
+  ],
+  "defaultDpi": 600,
+  "papers": [
+    "A4",
+    "LETTER",
+    "LEGAL",
+    "A5"
+  ],
+  "minMarginMm": [
+    4.2,
+    4.2,
+    4.2,
+    4.2
+  ],
+  "duplex": true,
+  "pjl": true,
+  "rollDots": 0,
+  "cut": false,
+  "initHex": "",
+  "finishHex": "",
+  "match": {
+    "mfg": "^(HP|Hewlett)",
+    "mdl": "^(?!.*Colou?r).*LaserJet"
+  },
+  "priority": 10
+}

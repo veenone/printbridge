@@ -1,0 +1,30 @@
+{
+  "id": "pos-58-thermal",
+  "name": "58 mm thermal receipt printer",
+  "version": 1,
+  "language": "ESCPOS",
+  "color": false,
+  "dpis": [
+    203
+  ],
+  "defaultDpi": 203,
+  "papers": [
+    "ROLL58"
+  ],
+  "minMarginMm": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "duplex": false,
+  "pjl": false,
+  "rollDots": 384,
+  "cut": false,
+  "initHex": "",
+  "finishHex": "",
+  "match": {
+    "mdl": "(POS|XP|ZJ|MTP)-?58"
+  },
+  "priority": 10
+}

@@ -1,0 +1,35 @@
+{
+  "id": "generic-pcl5-color",
+  "name": "Generic PCL 5c (colour)",
+  "version": 1,
+  "language": "PCL5C",
+  "color": true,
+  "dpis": [
+    300,
+    600
+  ],
+  "defaultDpi": 300,
+  "papers": [
+    "A4",
+    "LETTER",
+    "LEGAL",
+    "A5",
+    "A3"
+  ],
+  "minMarginMm": [
+    4.2,
+    4.2,
+    4.2,
+    4.2
+  ],
+  "duplex": true,
+  "pjl": true,
+  "rollDots": 0,
+  "cut": false,
+  "initHex": "",
+  "finishHex": "",
+  "match": {
+    "cmd": "^PCL5C$"
+  },
+  "priority": 30
+}

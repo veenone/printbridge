@@ -1,0 +1,37 @@
+{
+  "id": "generic-jpeg",
+  "name": "Photo printer (JPEG over IPP)",
+  "version": 1,
+  "language": "JPEG",
+  "color": true,
+  "dpis": [
+    300
+  ],
+  "defaultDpi": 300,
+  "papers": [
+    "A4",
+    "LETTER",
+    "LEGAL",
+    "A3",
+    "A5",
+    "A6",
+    "PHOTO_4X6",
+    "PHOTO_5X7"
+  ],
+  "minMarginMm": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "duplex": false,
+  "pjl": false,
+  "rollDots": 0,
+  "cut": false,
+  "initHex": "",
+  "finishHex": "",
+  "match": {
+    "cmd": "^JPEG$"
+  },
+  "priority": 5
+}

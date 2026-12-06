@@ -1,0 +1,35 @@
+{
+  "id": "generic-postscript",
+  "name": "Generic PostScript Level 2",
+  "version": 1,
+  "language": "POSTSCRIPT",
+  "color": true,
+  "dpis": [
+    150,
+    300
+  ],
+  "defaultDpi": 300,
+  "papers": [
+    "A4",
+    "LETTER",
+    "LEGAL",
+    "A5",
+    "A3"
+  ],
+  "minMarginMm": [
+    4.2,
+    4.2,
+    4.2,
+    4.2
+  ],
+  "duplex": true,
+  "pjl": false,
+  "rollDots": 0,
+  "cut": false,
+  "initHex": "",
+  "finishHex": "",
+  "match": {
+    "cmd": "POSTSCRIPT|^PS$|BRSCRIPT|KPDL"
+  },
+  "priority": 25
+}

@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "drivers": [
+    {
+      "id": "brother-laser-pcl5",
+      "name": "Brother HL / DCP / MFC laser (PCL 5)",
+      "version": 1,
+      "url": "packs/brother-laser-pcl5.json",
+      "sha256": "e11288c845b26f5e8354bd5b4e19feafb1f047ea1d6e66a43cc10459f634f10e",
+      "match": {
+        "mfg": "Brother",
+        "mdl": "^(HL|DCP|MFC)-L"
+      },
+      "priority": 10
+    },
+    {
+      "id": "epson-tm-80",
+      "name": "Epson TM receipt printer (80 mm)",
+      "version": 1,
+      "url": "packs/epson-tm-80.json",
+      "sha256": "a682b54ebde8eb4a43610555ca3ae10096cb12a7da83090d59bab539af0dd388",
+      "match": {
+        "mfg": "EPSON",
+        "mdl": "^TM-"
+      },
+      "priority": 10
+    },
+    {
+      "id": "generic-escpos-58",
+      "name": "Receipt printer 58 mm (ESC/POS)",
+      "version": 1,
+      "url": "packs/generic-escpos-58.json",
+      "sha256": "e4af9bd56a56da269b8605a8bd7e0fc5dd2a030856b15b943263d143540782a9",
+      "match": {
+        "cmd": "ESC/?POS",
+        "mdl": "58"
+      },
+      "priority": 36
+    },
+    {
+      "id": "generic-escpos-80",
+      "name": "Receipt printer 80 mm (ESC/POS)",
+      "version": 1,
+      "url": "packs/generic-escpos-80.json",
+      "sha256": "6d1a6db4922a471fbda3aa0b6de3c67d0935cca1ec6bba96c8c9e10955536425",
+      "match": {
+        "cmd": "ESC/?POS"
+      },
+      "priority": 35
+    },
+    {
+      "id": "generic-jpeg",
+      "name": "Photo printer (JPEG over IPP)",
+      "version": 1,
+      "url": "packs/generic-jpeg.json",
+      "sha256": "b4a9c8f429a044d6007a29b66a284ca4f6d9b509ab3fb93775d39803206b1e13",
+      "match": {
+        "cmd": "^JPEG$"
+      },
+      "priority": 5
+    },
+    {
+      "id": "generic-pcl5-color",
+      "name": "Generic PCL 5c (colour)",
+      "version": 1,
+      "url": "packs/generic-pcl5-color.json",
+      "sha256": "aeb91c6e6878495cfce4978ee1b126b103bf5283124e05b788af297d573b0786",
+      "match": {
+        "cmd": "^PCL5C$"
+      },
+      "priority": 30
+    },
+    {
+      "id": "generic-pcl5-mono",
+      "name": "Generic PCL 5 (black and white)",
+      "version": 1,
+      "url": "packs/generic-pcl5-mono.json",
+      "sha256": "80863d9726c6be3385d35591bc663daeb97f93ecd496af262512d81aec4c681d",
+      "match": {
+        "cmd": "^(?!.*(3GUI|PCLM)).*PCL"
+      },
+      "priority": 20
+    },
+    {
+      "id": "generic-pdf",
+      "name": "Generic PDF printer",
+      "version": 1,
+      "url": "packs/generic-pdf.json",
+      "sha256": "55edd617b609acea563e797090e6c880201a1bb270774c8cb4f7fb6d91a74ddd",
+      "match": {
+        "cmd": "^PDF$"
+      },
+      "priority": 60
+    },
+    {
+      "id": "generic-postscript",
+      "name": "Generic PostScript Level 2",
+      "version": 1,
+      "url": "packs/generic-postscript.json",
+      "sha256": "2042727706e162a2a3335cff09b8ee6bca89faca04ee687955893d8d4c47b664",
+      "match": {
+        "cmd": "POSTSCRIPT|^PS$|BRSCRIPT|KPDL"
+      },
+      "priority": 25
+    },
+    {
+      "id": "generic-pwg",
+      "name": "IPP Everywhere / Mopria (PWG Raster)",
+      "version": 1,
+      "url": "packs/generic-pwg.json",
+      "sha256": "c5941d664dbfc05344260edf8f31e0d2793157491a972e2ee79ab4618b66af88",
+      "match": {
+        "cmd": "^PWGRaster$"
+      },
+      "priority": 50
+    },
+    {
+      "id": "generic-urf",
+      "name": "AirPrint (Apple Raster)",
+      "version": 1,
+      "url": "packs/generic-urf.json",
+      "sha256": "c41c0dc1544beaca00afefa3eab011018607c8b0a21054c447dabc556811269e",
+      "match": {
+        "cmd": "^URF$"
+      },
+      "priority": 40
+    },
+    {
+      "id": "hp-laserjet-pcl5",
+      "name": "HP LaserJet (PCL 5, 600 dpi)",
+      "version": 1,
+      "url": "packs/hp-laserjet-pcl5.json",
+      "sha256": "ae70a930f77ebda8b012fcbda3830b229cd57a06e63402858261229e081cbc03",
+      "match": {
+        "mfg": "^(HP|Hewlett)",
+        "mdl": "^(?!.*Colou?r).*LaserJet"
+      },
+      "priority": 10
+    },
+    {
+      "id": "pos-58-thermal",
+      "name": "58 mm thermal receipt printer",
+      "version": 1,
+      "url": "packs/pos-58-thermal.json",
+      "sha256": "1041c8449493c17c7997f3a848c45966dac7c606f0118f40bb2a74bb610ebbbb",
+      "match": {
+        "mdl": "(POS|XP|ZJ|MTP)-?58"
+      },
+      "priority": 10
+    }
+  ]
+}

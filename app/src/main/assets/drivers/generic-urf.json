@@ -1,0 +1,38 @@
+{
+  "id": "generic-urf",
+  "name": "AirPrint (Apple Raster)",
+  "version": 1,
+  "language": "URF",
+  "color": true,
+  "dpis": [
+    300,
+    600
+  ],
+  "defaultDpi": 300,
+  "papers": [
+    "A4",
+    "LETTER",
+    "LEGAL",
+    "A3",
+    "A5",
+    "A6",
+    "PHOTO_4X6",
+    "PHOTO_5X7"
+  ],
+  "minMarginMm": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "duplex": true,
+  "pjl": false,
+  "rollDots": 0,
+  "cut": false,
+  "initHex": "",
+  "finishHex": "",
+  "match": {
+    "cmd": "^URF$"
+  },
+  "priority": 40
+}

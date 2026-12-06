@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- sheet going in -->
+    <path android:fillColor="#FFFFFF" android:pathData="M40,30h28v16h-28z" />
+    <!-- printer body -->
+    <path android:fillColor="#FFFFFF" android:pathData="M32,44h44a5,5 0,0 1,5 5v18a3,3 0,0 1,-3 3h-48a3,3 0,0 1,-3 -3v-18a5,5 0,0 1,5 -5z" />
+    <!-- status light -->
+    <path android:fillColor="#1F5FBF" android:pathData="M70,51a2.5,2.5 0,1 0,5 0a2.5,2.5 0,1 0,-5 0z" />
+    <!-- sheet coming out -->
+    <path android:fillColor="#DCE8FA" android:pathData="M39,60h30v20h-30z" />
+    <path android:fillColor="#1F5FBF" android:pathData="M43,65h22v2h-22z M43,70h22v2h-22z M43,75h14v2h-14z" />
+</vector>

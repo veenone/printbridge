@@ -1,0 +1,34 @@
+{
+  "id": "generic-pcl5-mono",
+  "name": "Generic PCL 5 (black and white)",
+  "version": 1,
+  "language": "PCL5",
+  "color": false,
+  "dpis": [
+    300,
+    600
+  ],
+  "defaultDpi": 300,
+  "papers": [
+    "A4",
+    "LETTER",
+    "LEGAL",
+    "A5"
+  ],
+  "minMarginMm": [
+    4.2,
+    4.2,
+    4.2,
+    4.2
+  ],
+  "duplex": true,
+  "pjl": true,
+  "rollDots": 0,
+  "cut": false,
+  "initHex": "",
+  "finishHex": "",
+  "match": {
+    "cmd": "^(?!.*(3GUI|PCLM)).*PCL"
+  },
+  "priority": 20
+}

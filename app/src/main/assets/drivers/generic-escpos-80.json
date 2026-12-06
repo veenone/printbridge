@@ -1,0 +1,30 @@
+{
+  "id": "generic-escpos-80",
+  "name": "Receipt printer 80 mm (ESC/POS)",
+  "version": 1,
+  "language": "ESCPOS",
+  "color": false,
+  "dpis": [
+    203
+  ],
+  "defaultDpi": 203,
+  "papers": [
+    "ROLL80"
+  ],
+  "minMarginMm": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "duplex": false,
+  "pjl": false,
+  "rollDots": 576,
+  "cut": true,
+  "initHex": "",
+  "finishHex": "",
+  "match": {
+    "cmd": "ESC/?POS"
+  },
+  "priority": 35
+}
