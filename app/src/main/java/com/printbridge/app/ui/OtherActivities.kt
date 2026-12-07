@@ -3,6 +3,9 @@ package com.printbridge.app.ui
 import android.accounts.AccountManager
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.text.format.DateUtils
@@ -17,6 +20,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import com.printbridge.app.Config
 import com.printbridge.app.cloud.DriveFile
+import com.printbridge.app.core.DebugLog
 import com.printbridge.app.core.HistoryItem
 import com.printbridge.app.doc.DocSession
 import com.printbridge.app.doc.DocumentLoader
@@ -32,7 +36,7 @@ class WebActivity : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         val root = Ui.column(this)
-        val bar = Ui.row(this).apply { setPadding(dp(8), dp(6), dp(8), dp(6)); setBackgroundColor(Ui.WHITE) }
+        val bar = Ui.row(this).apply { setPadding(dp(8), dp(6), dp(8), dp(6)); setBackgroundColor(Ui.BG) }
         address = EditText(this).apply {
             hint = "Type a web address"; setSingleLine(); textSize = 15f
             inputType = android.text.InputType.TYPE_TEXT_VARIATION_URI
@@ -115,8 +119,8 @@ class DriveActivity : Activity() {
         }
         list.addView(Ui.section(this, if (search.isNotBlank()) "Results for \"$search\"" else stack.joinToString(" / ") { it.second }))
         if (search.isNotBlank()) list.addView(Ui.item(this, "Clear search") { search = ""; load() })
-        else if (stack.size > 1) list.addView(Ui.item(this, "⬑  Up one level") { stack.removeAt(stack.size - 1); load() })
-        val wait = Ui.text(this, "Loading…", 14f, Ui.MUTED).apply { setPadding(dp(4), dp(8), 0, 0) }
+        else if (stack.size > 1) list.addView(Ui.item(this, "Up one level") { stack.removeAt(stack.size - 1); load() })
+        val wait = Ui.text(this, "Loading…", 15f, Ui.MUTED).apply { setPadding(dp(4), dp(8), 0, 0) }
         list.addView(wait)
         val folder = stack[stack.size - 1].first
         val q = search
@@ -125,11 +129,15 @@ class DriveActivity : Activity() {
             runOnUiThread {
                 if (isFinishing || q != search || folder != stack[stack.size - 1].first) return@runOnUiThread
                 list.removeView(wait)
-                r.onFailure { list.addView(Ui.text(this, it.message ?: "Could not reach Google Drive", 14f, Ui.BAD)) }
+                r.onFailure {
+                    list.addView(Ui.text(this, it.message ?: "Could not reach Google Drive", 15f, Ui.BAD).apply { setPadding(dp(4), dp(8), dp(4), dp(12)) })
+                    list.addView(Ui.button(this, "Try again", true) { load() })
+                }
                 r.onSuccess { files ->
-                    if (files.isEmpty()) list.addView(Ui.text(this, "Nothing here.", 14f, Ui.MUTED).apply { setPadding(dp(4), dp(8), 0, 0) })
-                    for (f in files) list.addView(Ui.item(this, (if (f.folder) "📁  " else "") + f.name,
-                        if (f.folder) "" else if (f.native) "Google document · printed as PDF" else android.text.format.Formatter.formatShortFileSize(this, f.size)) { open(f) })
+                    if (files.isEmpty()) list.addView(Ui.text(this,
+                        if (q.isNotBlank()) "No file in Drive matches \"$q\"." else "This folder has no files yet.", 15f, Ui.MUTED).apply { setPadding(dp(4), dp(8), dp(4), 0) })
+                    for (f in files) list.addView(Ui.item(this, f.name,
+                        if (f.folder) "Folder" else if (f.native) "Google document, printed as PDF" else android.text.format.Formatter.formatShortFileSize(this, f.size)) { open(f) })
                 }
             }
         }
@@ -167,11 +175,14 @@ class HistoryActivity : Activity() {
     private fun render() {
         list.removeAllViews()
         val items = app.store.history()
-        if (items.isEmpty()) list.addView(Ui.text(this, "Jobs you print show up here, on every device signed in to the same Google account.", 14f, Ui.MUTED).apply { setPadding(dp(4), dp(8), dp(4), 0) })
+        if (items.isEmpty()) {
+            list.addView(Ui.text(this, "Jobs you print show up here, on every device signed in to the same Google account.", 15f, Ui.MUTED).apply { setPadding(dp(4), dp(8), dp(4), dp(12)) })
+            list.addView(Ui.button(this, "Print a document", true) { finish() })
+        }
         for (h in items) {
             val whenText = DateUtils.getRelativeTimeSpanString(h.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
-            val row = Ui.item(this, h.title.ifBlank { "Untitled" }, "${h.printerName} · $whenText · ${h.sheets} sheet(s)" + (if (h.copies > 1) " × ${h.copies}" else ""),
-                if (h.ok) "Printed" else "Failed") { details(h) }
+            val row = Ui.item(this, h.title.ifBlank { "Untitled" }, "${h.printerName}, $whenText, ${h.sheets} sheet(s)" + (if (h.copies > 1) " × ${h.copies}" else ""),
+                if (h.ok) "Printed" else "Failed", if (h.ok) Ui.GOOD else Ui.BAD) { details(h) }
             list.addView(row)
         }
     }
@@ -217,7 +228,7 @@ class AccountActivity : Activity() {
         list.addView(Ui.section(this, "Google account"))
         val name = app.auth.accountName
         if (name == null) {
-            list.addView(Ui.text(this, "Link a Google account to keep your printer profiles, layouts, settings and print history in your own Google Drive, and to print files from Drive.", 14f, Ui.MUTED).apply { setPadding(dp(4), 0, dp(4), dp(12)) })
+            list.addView(Ui.text(this, "Link a Google account to keep your printer profiles, layouts, settings and print history in your own Google Drive, and to print files from Drive.", 15f, Ui.MUTED).apply { setPadding(dp(4), 0, dp(4), dp(12)) })
             list.addView(Ui.button(this, "Sign in with Google", true) {
                 runCatching { startActivityForResult(app.auth.chooseIntent(), REQ_ACCOUNT) }.onFailure { Ui.info(this, "Google account", "This device has no Google account service.") }
             })
@@ -246,6 +257,13 @@ class AccountActivity : Activity() {
         val packs = app.drivers.all()
         val downloaded = app.drivers.installed().map { it.id }.toSet()
         list.addView(Ui.item(this, "${packs.size} drivers available", packs.joinToString("\n") { "${it.name} v${it.version}" + if (it.id in downloaded) "  (downloaded)" else "" }))
+
+        list.addView(Ui.section(this, "Diagnostics"))
+        list.addView(Ui.button(this, "Copy debug log") {
+            val text = DebugLog.read(this).ifBlank { "No steps recorded yet." }
+            (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("PrintBridge debug log", text))
+            toast("Debug log copied. Paste it into the chat.")
+        })
 
         list.addView(Ui.section(this, "About"))
         list.addView(Ui.text(this, "PrintBridge ${Config.VERSION}", 13f, Ui.MUTED).apply { setPadding(dp(4), 0, 0, dp(16)) })

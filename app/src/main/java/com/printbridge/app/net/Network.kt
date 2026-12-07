@@ -27,6 +27,9 @@ class NetBinder(ctx: Context) {
     @Suppress("DEPRECATION")
     fun network(conn: Connection): Network? {
         val want = if (conn == Connection.ETHERNET) NetworkCapabilities.TRANSPORT_ETHERNET else NetworkCapabilities.TRANSPORT_WIFI
+        // The active network is the one Android will bind to; an older handle from allNetworks can fail with EPERM.
+        val active = cm.activeNetwork
+        if (active != null && cm.getNetworkCapabilities(active)?.hasTransport(want) == true) return active
         return cm.allNetworks.firstOrNull { cm.getNetworkCapabilities(it)?.hasTransport(want) == true }
     }
 
@@ -39,8 +42,14 @@ class NetBinder(ctx: Context) {
     }
 
     fun socket(conn: Connection, host: String, port: Int, timeoutMs: Int = 6000): Socket {
-        val f = network(conn)?.socketFactory ?: SocketFactory.getDefault()
-        val s = f.createSocket()
+        val net = network(conn)
+        val s = try {
+            (net?.socketFactory ?: SocketFactory.getDefault()).createSocket()
+        } catch (e: java.io.IOException) {
+            // Binding failed (EPERM on a stale handle): the default route is fine only when it is the same link.
+            if (net == null || activeTransport() != conn) throw e
+            SocketFactory.getDefault().createSocket()
+        }
         s.connect(InetSocketAddress(host, port), timeoutMs)
         return s
     }
