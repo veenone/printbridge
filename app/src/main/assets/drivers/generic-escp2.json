@@ -3,7 +3,7 @@
   "name": "Epson ESC/P2 inkjet, USB (experimental)",
   "version": 1,
   "language": "ESCP2",
-  "color": false,
+  "color": true,
   "dpis": [
     360
   ],

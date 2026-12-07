@@ -6,7 +6,7 @@
       "name": "Epson ESC/P2 inkjet, USB (experimental)",
       "version": 1,
       "url": "packs/generic-escp2.json",
-      "sha256": "86407361ed8886aea51358dd62c27cbb25b3077fe9c0332432daeb69932eceb6",
+      "sha256": "9c2380e4bd0a92e86d962ab6afd493a0bbbf9c7ced13d1773e870691ba2b49e5",
       "match": {
         "cmd": "^ESCPL2$"
       },

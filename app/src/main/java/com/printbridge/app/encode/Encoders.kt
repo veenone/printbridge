@@ -329,15 +329,38 @@ class Escp2Encoder : Encoder {
         val unit = 3600 / spec.dpi
         val w = page.width
         val argb = IntArray(w)
-        val d = Ditherer(w)
+        // Ink order for ESC r: black, magenta, cyan, yellow. Colour jobs take four passes per row, mono takes black only.
+        val inks = if (spec.color) intArrayOf(0, 1, 2, 4) else intArrayOf(0)
+        val amounts = Array(inks.size) { IntArray(w) }
+        val dithers = Array(inks.size) { Ditherer(w) }
+        val pixel = IntArray(w)
         val line = ByteArray((w + 7) / 8)
         for (y in 0 until page.height) {
-            page.row(y, argb); d.row(argb, 0, line)
-            out.write(esc(27, '.'.code, 0, unit, unit, 1, w and 255, w shr 8))       // ESC .: uncompressed, one line
-            out.write(line)
-            out.write(13)                                                             // CR: back to the left margin
+            page.row(y, argb)
+            for (x in 0 until w) {
+                val p = argb[x]
+                val r = (p shr 16) and 255; val g = (p shr 8) and 255; val b = p and 255
+                if (spec.color) {
+                    // Grey removal: black takes the part common to all three inks, the colours take the rest.
+                    val c = 255 - r; val m = 255 - g; val yy = 255 - b
+                    val k = minOf(c, m, yy)
+                    amounts[0][x] = k; amounts[1][x] = m - k; amounts[2][x] = c - k; amounts[3][x] = yy - k
+                } else {
+                    amounts[0][x] = 255 - (r * 299 + g * 587 + b * 114) / 1000
+                }
+            }
+            for ((i, ink) in inks.withIndex()) {
+                // Dithering takes grey pixels: the darker the grey, the more ink. Ink amount becomes 255 - amount.
+                for (x in 0 until w) { val v = 255 - amounts[i][x]; pixel[x] = (0xFF shl 24) or (v shl 16) or (v shl 8) or v }
+                dithers[i].row(pixel, 0, line)
+                out.write(esc(27, 'r'.code, ink))                                         // ESC r: ink for the next raster
+                out.write(esc(27, '.'.code, 0, unit, unit, 1, w and 255, w shr 8))       // ESC .: uncompressed, one line
+                out.write(line)
+                out.write(13)                                                             // CR: back to the left margin for the next ink
+            }
+            out.write(esc(27, '('.code, 'v'.code, 2, 0, 1, 0))                            // ESC ( v: feed one unit (1/360 inch) to the next row
         }
-        out.write(12)                                                                 // FF: eject the sheet
+        out.write(12)                                                                     // FF: eject the sheet
     }
 
     override fun end(out: OutputStream, spec: JobSpec) { out.write(spec.finish); out.write(esc(27, '@'.code)) }
