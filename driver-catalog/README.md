@@ -21,7 +21,7 @@ HTTPS (a GitHub repository's raw URL works), then enter the address of `index.js
 
 | Field | Meaning |
 |---|---|
-| `language` | Encoder to use: `PDF`, `PWG`, `URF`, `PCL5`, `PCL5C`, `POSTSCRIPT`, `ESCPOS`, `JPEG` |
+| `language` | Encoder to use: `PDF`, `PWG`, `URF`, `PCL5`, `PCL5C`, `POSTSCRIPT`, `ESCPOS`, `ESCP2`, `JPEG` |
 | `color` | Printer can print colour |
 | `dpis`, `defaultDpi` | Resolutions offered in the layout editor |
 | `papers` | `A4`, `LETTER`, `LEGAL`, `A3`, `A5`, `A6`, `PHOTO_4X6`, `PHOTO_5X7`, `ROLL58`, `ROLL80` |

@@ -48,6 +48,7 @@ interface Encoder {
             Language.PCL5 -> PclEncoder(false)
             Language.PCL5C -> PclEncoder(true)
             Language.ESCPOS -> EscPosEncoder()
+            Language.ESCP2 -> Escp2Encoder()
             Language.POSTSCRIPT -> PostScriptEncoder()
             Language.PDF, Language.JPEG -> throw IllegalArgumentException("$l is produced by the Android layer")
         }
@@ -302,6 +303,44 @@ class EscPosEncoder : Encoder {
     }
 
     override fun end(out: OutputStream, spec: JobSpec) { out.write(spec.finish) }
+}
+
+// ---------------------------------------------------------------------------------------------
+// ESC/P2 (Epson inkjets on USB), monochrome raster. Experimental: the commands follow the ESC/P2
+// reference (ESC @, ESC ( U, ESC ( G, ESC ( C, ESC ( c, ESC .). Paper feed between rows is untested on hardware.
+// ---------------------------------------------------------------------------------------------
+
+class Escp2Encoder : Encoder {
+    private fun esc(vararg b: Int) = ByteArray(b.size) { b[it].toByte() }
+    private fun le32(v: Int) = esc(v, v shr 8, v shr 16, v shr 24)
+
+    override fun begin(out: OutputStream, spec: JobSpec) {
+        val unit = 3600 / spec.dpi                      // one dot in 1/3600 inch
+        out.write(esc(27, '@'.code))
+        out.write(esc(27, '('.code, 'U'.code, 5, 0, unit, unit, unit, 0x10, 0x0E))   // units, base 3600 (LE)
+        out.write(esc(27, '('.code, 'G'.code, 1, 0, 1))                               // graphics mode on
+        val len = Math.round(spec.heightPt * spec.dpi / 72f)                          // page length in units
+        out.write(esc(27, '('.code, 'C'.code, 4, 0) + le32(len))
+        out.write(esc(27, '('.code, 'c'.code, 8, 0) + le32(0) + le32(len))           // top margin 0
+        out.write(spec.init)
+    }
+
+    override fun page(out: OutputStream, page: RasterPage, spec: JobSpec) {
+        val unit = 3600 / spec.dpi
+        val w = page.width
+        val argb = IntArray(w)
+        val d = Ditherer(w)
+        val line = ByteArray((w + 7) / 8)
+        for (y in 0 until page.height) {
+            page.row(y, argb); d.row(argb, 0, line)
+            out.write(esc(27, '.'.code, 0, unit, unit, 1, w and 255, w shr 8))       // ESC .: uncompressed, one line
+            out.write(line)
+            out.write(13)                                                             // CR: back to the left margin
+        }
+        out.write(12)                                                                 // FF: eject the sheet
+    }
+
+    override fun end(out: OutputStream, spec: JobSpec) { out.write(spec.finish); out.write(esc(27, '@'.code)) }
 }
 
 // ---------------------------------------------------------------------------------------------

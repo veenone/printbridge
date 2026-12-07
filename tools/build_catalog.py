@@ -12,7 +12,7 @@ import hashlib, json, pathlib, shutil
 root = pathlib.Path(__file__).resolve().parent.parent
 packs_dir = root / "driver-catalog" / "packs"
 assets = root / "app" / "src" / "main" / "assets" / "drivers"
-LANGUAGES = {"PDF", "PWG", "URF", "PCL5", "PCL5C", "POSTSCRIPT", "ESCPOS", "JPEG"}
+LANGUAGES = {"PDF", "PWG", "URF", "PCL5", "PCL5C", "POSTSCRIPT", "ESCPOS", "ESCP2", "JPEG"}
 
 def entry(path):
     raw = path.read_bytes()

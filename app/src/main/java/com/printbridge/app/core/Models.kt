@@ -19,6 +19,7 @@ enum class Language(val mime: String) {
     PCL5C("application/vnd.hp-PCL"),
     POSTSCRIPT("application/postscript"),
     ESCPOS("application/octet-stream"),
+    ESCP2("application/octet-stream"),
     JPEG("image/jpeg");
 
     companion object {

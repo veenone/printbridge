@@ -1,0 +1,33 @@
+{
+  "id": "generic-escp2",
+  "name": "Epson ESC/P2 inkjet, USB (experimental)",
+  "version": 1,
+  "language": "ESCP2",
+  "color": false,
+  "dpis": [
+    360
+  ],
+  "defaultDpi": 360,
+  "papers": [
+    "A4",
+    "LETTER",
+    "LEGAL",
+    "A5"
+  ],
+  "minMarginMm": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+  ],
+  "duplex": false,
+  "pjl": false,
+  "rollDots": 0,
+  "cut": false,
+  "initHex": "",
+  "finishHex": "",
+  "match": {
+    "cmd": "^ESCPL2$"
+  },
+  "priority": 55
+}

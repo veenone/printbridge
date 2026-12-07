@@ -250,7 +250,7 @@ object CoreChecks {
             CatalogEntry(d["id"] as String, d["name"] as String, (d["version"] as Double).toInt(), d["url"] as String, d["sha256"] as String,
                 s("mfg"), s("mdl"), s("cmd"), (d["priority"] as Double).toInt())
         }
-        eq(entries.size, 13, "catalog size")
+        eq(entries.size, 14, "catalog size")
         for (e in entries) eq(com.printbridge.app.driver.DriverRepository.sha256(File(root(), "driver-catalog/" + e.url).readBytes()), e.sha256, "checksum of ${e.id}")
         fun best(raw: String) = entries.map { it to it.score(DeviceIdentity.parse1284(raw)) }.filter { it.second > 0 }.maxByOrNull { it.second }?.first?.id
         eq(best("MFG:Hewlett-Packard;MDL:HP LaserJet P2055dn;CMD:PCL,PJL,POSTSCRIPT;CLS:PRINTER;"), "hp-laserjet-pcl5", "HP LaserJet")
@@ -258,6 +258,7 @@ object CoreChecks {
         eq(best("MFG:Brother;MDL:HL-L2350DW series;CMD:PJL,PCL,PCLXL,URF;"), "brother-laser-pcl5", "Brother laser")
         eq(best("MFG:EPSON;MDL:TM-T88V;CMD:ESC/POS;"), "epson-tm-80", "Epson TM")
         eq(best("MFG:Xprinter;MDL:XP-58IIH;CMD:ESC/POS;"), "generic-escpos-58", "58 mm receipt printer")
+        eq(best("MFG:EPSON;MDL:L3250 Series;CMD:ESCPL2,BDC,D4,D4PX,ESCPR1,END4,GENEP;CLS:PRINTER;"), "generic-escp2", "Epson L3250 over USB")
         eq(best("MFG:Canon;MDL:TS8300 series;CMD:URF,PWGRaster,JPEG;"), "generic-pwg", "IPP Everywhere inkjet")
         eq(best("MFG:Kyocera;MDL:ECOSYS M2040dn;CMD:PCLXL,KPDL,PDF;"), "generic-pdf", "PDF beats PostScript")
         eq(best("MFG:Canon;MDL:LBP2900;CMD:CAPT;"), null, "host-based printer has no driver")

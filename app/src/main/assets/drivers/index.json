@@ -2,6 +2,17 @@
   "schema": 1,
   "drivers": [
     {
+      "id": "generic-escp2",
+      "name": "Epson ESC/P2 inkjet, USB (experimental)",
+      "version": 1,
+      "url": "packs/generic-escp2.json",
+      "sha256": "86407361ed8886aea51358dd62c27cbb25b3077fe9c0332432daeb69932eceb6",
+      "match": {
+        "cmd": "^ESCPL2$"
+      },
+      "priority": 55
+    },
+    {
       "id": "generic-escpos-58",
       "name": "Receipt printer 58 mm (ESC/POS)",
       "version": 1,
