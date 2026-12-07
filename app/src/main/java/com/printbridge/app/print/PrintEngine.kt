@@ -90,7 +90,9 @@ class PrintEngine(private val app: App) {
                 DebugLog.log(app, "print: capabilities answered, status 0x%04x".format(caps.status))
             }
 
-            val language = chooseLanguage(pack, caps) ?: throw IOException("No driver is bound to this printer. Open Printers and run Detect driver.")
+            val language = chooseLanguage(pack, caps) ?: throw IOException(
+                if (p.protocol == Protocol.USB) "This printer's USB language (ESC/P-R) is not supported yet. Print to it over Wi-Fi."
+                else "No driver is bound to this printer. Open Printers and run Detect driver.")
             DebugLog.log(app, "print: language ${language.name}")
             val color = l.color && (pack?.color ?: true) && colorOk(language, caps)
             val dpi = chooseDpi(language, l, pack, caps)
