@@ -16,6 +16,12 @@ Native Kotlin, Android 8.0+ (API 26), no third-party runtime libraries.
 | 7 | Google account | Printer profiles, layouts, settings and history sync to the account's private Drive app folder and merge across devices |
 | 8 | NokoPrint as reference | Same flow: pick source, preview, adjust, print; printer list with discovery and driver setup |
 
+## Screenshots
+
+| Home | Printers | Preview and layout | Account and sync |
+|---|---|---|---|
+| ![Home](docs/screenshots/home.png) | ![Printers](docs/screenshots/printers.png) | ![Preview](docs/screenshots/preview.png) | ![Account](docs/screenshots/account.png) |
+
 ## Build it
 
 1. Install Android Studio (Ladybug or newer) or JDK 17 plus the Android SDK (platform 34).

@@ -123,16 +123,16 @@ class PreviewActivity : Activity() {
         root.addView(sheetView, Ui.lp(h = 0, weight = 1.15f))
 
         val nav = Ui.row(this).apply { gravity = Gravity.CENTER }
-        nav.addView(Ui.text(this, "◀", 18f, Ui.PRIMARY).apply { setPadding(dp(22), dp(8), dp(22), dp(8)); contentDescription = "Previous sheet"; setOnClickListener { if (sheet > 0) { sheet--; draw() } } })
-        pager = Ui.text(this, "", 14f, Ui.MUTED, true).apply { gravity = Gravity.CENTER }
+        nav.addView(Ui.text(this, "◀", 17f, Ui.PRIMARY).apply { setPadding(dp(22), dp(8), dp(22), dp(8)); contentDescription = "Previous sheet"; setOnClickListener { if (sheet > 0) { sheet--; draw() } } })
+        pager = Ui.text(this, "", 15f, Ui.MUTED, true).apply { gravity = Gravity.CENTER }
         nav.addView(pager, Ui.lp(dp(170)))
-        nav.addView(Ui.text(this, "▶", 18f, Ui.PRIMARY).apply { setPadding(dp(22), dp(8), dp(22), dp(8)); contentDescription = "Next sheet"; setOnClickListener { if (sheet < sheetTotal - 1) { sheet++; draw() } } })
+        nav.addView(Ui.text(this, "▶", 17f, Ui.PRIMARY).apply { setPadding(dp(22), dp(8), dp(22), dp(8)); contentDescription = "Next sheet"; setOnClickListener { if (sheet < sheetTotal - 1) { sheet++; draw() } } })
         root.addView(nav)
 
         panel = Ui.column(this, 12)
         root.addView(ScrollView(this).apply { addView(panel) }, Ui.lp(h = 0, weight = 1f))
         root.addView(LinearLayout(this).apply {
-            setPadding(dp(12), dp(8), dp(12), dp(12)); setBackgroundColor(Ui.WHITE)
+            setPadding(dp(12), dp(8), dp(12), dp(12)); setBackgroundColor(Ui.BG)
             addView(Ui.button(this@PreviewActivity, "Print", true) { print() }, Ui.lp())
         })
         Ui.screen(this, s.title, root, scroll = false)
@@ -194,7 +194,7 @@ class PreviewActivity : Activity() {
                     if (g != gen || isFinishing) { bmp.recycle(); return@runOnUiThread }
                     sheet = idx; sheetTotal = groups.size
                     sheetView.show(bmp, cells)
-                    pager.text = "Sheet ${idx + 1} of ${groups.size}" + if (src.pageCount != groups.size) "  ·  ${pages.size} pages" else ""
+                    pager.text = "Sheet ${idx + 1} of ${groups.size}" + if (src.pageCount != groups.size) ", ${pages.size} pages" else ""
                 }
             }
         }
@@ -202,13 +202,13 @@ class PreviewActivity : Activity() {
 
     // ---- layout editor --------------------------------------------------------------------------
 
-    private fun row(label: String, value: String, onClick: () -> Unit) = panel.addView(Ui.item(this, label, "", value, onClick))
+    private fun row(label: String, value: String, onClick: () -> Unit) = panel.addView(Ui.item(this, label, "", value, onClick = onClick))
 
     private fun buildPanel() {
         panel.removeAllViews()
         val p = pack
         row("Printer", printer?.name ?: "None — tap to add") { pickPrinter() }
-        if (p != null) panel.addView(Ui.text(this, "Driver: ${p.name}. Options below are limited to what this printer supports.", 12f, Ui.MUTED).apply { setPadding(dp(4), 0, dp(4), dp(8)) })
+        if (p != null) panel.addView(Ui.text(this, "Driver: ${p.name}. Options below are limited to what this printer supports.", 13f, Ui.MUTED).apply { setPadding(dp(4), 0, dp(4), dp(8)) })
 
         panel.addView(Ui.section(this, "Paper"))
         row("Size", if (l.paper == Paper.CUSTOM) "Custom ${fmt(l.customWmm)} × ${fmt(l.customHmm)} mm" else l.paper.label) {
@@ -254,7 +254,7 @@ class PreviewActivity : Activity() {
         row("Page range", l.pageRange.ifBlank { "All" }) {
             Ui.prompt(this, "Pages to print", l.pageRange, "e.g. 1-3, 5, 8-   (blank = all)") { l.pageRange = it; sheet = 0; changed() }
         }
-        panel.addView(Ui.text(this, "Tip: drag the preview to move the content, pinch to zoom. Dashed lines show the printable area.", 12f, Ui.MUTED).apply { setPadding(dp(4), 0, dp(4), dp(4)) })
+        panel.addView(Ui.text(this, "Tip: drag the preview to move the content, pinch to zoom. Dashed lines show the printable area.", 13f, Ui.MUTED).apply { setPadding(dp(4), 0, dp(4), dp(4)) })
 
         panel.addView(Ui.section(this, "Output"))
         row("Colour", if (l.color) "Colour" else "Black and white") {
@@ -298,7 +298,7 @@ class PreviewActivity : Activity() {
             val cfg = l.copy()
             printing = true
             app.io.execute {
-                val r = app.engine.print(s, p, cfg) { msg -> runOnUiThread { prog.set(msg) } }
+                val r = app.engine.print(s, p, cfg) { msg, f -> runOnUiThread { prog.set(msg, f) } }
                 printing = false
                 runOnUiThread {
                     window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

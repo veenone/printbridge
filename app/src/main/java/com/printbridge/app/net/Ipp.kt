@@ -123,6 +123,9 @@ object PinnedTls {
     }
 }
 
+/** HTTP 426: the printer accepts IPP only over TLS (ipps://, same port). */
+class TlsRequired : java.io.IOException("Printer needs a secure (IPPS) connection")
+
 class IppClient(
     private val open: (URL) -> HttpURLConnection,
     private val tlsPin: String = "",
@@ -161,6 +164,7 @@ class IppClient(
         try {
             c.setFixedLengthStreamingMode(req.size)
             c.outputStream.use { it.write(req) }
+            if (c.responseCode == 426) throw TlsRequired()
             if (c.responseCode != 200) throw java.io.IOException("Printer answered HTTP ${c.responseCode}")
             return c.inputStream.use { IppResponse.parse(it) }
         } finally { c.disconnect() }
@@ -178,6 +182,7 @@ class IppClient(
             val head = req.bytes()
             c.setFixedLengthStreamingMode(head.size + length)
             c.outputStream.use { o -> o.write(head); body(o) }
+            if (c.responseCode == 426) throw TlsRequired()
             if (c.responseCode != 200) throw java.io.IOException("Printer answered HTTP ${c.responseCode}")
             return c.inputStream.use { IppResponse.parse(it) }
         } finally { c.disconnect() }

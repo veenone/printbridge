@@ -108,9 +108,9 @@
       "name": "IPP Everywhere / Mopria (PWG Raster)",
       "version": 1,
       "url": "packs/generic-pwg.json",
-      "sha256": "c5941d664dbfc05344260edf8f31e0d2793157491a972e2ee79ab4618b66af88",
+      "sha256": "18303d3b4c52321c23e44559cb93e9258a9ba8dacff3f0164f39aab9fd1bd4ce",
       "match": {
-        "cmd": "^PWGRaster$"
+        "cmd": "^PWGRaster$|image/pwg-raster"
       },
       "priority": 50
     },
@@ -119,9 +119,9 @@
       "name": "AirPrint (Apple Raster)",
       "version": 1,
       "url": "packs/generic-urf.json",
-      "sha256": "c41c0dc1544beaca00afefa3eab011018607c8b0a21054c447dabc556811269e",
+      "sha256": "0f800c63cd96d26d6e6239257319f1086bd6568090d54f5370b09c16f1a98f46",
       "match": {
-        "cmd": "^URF$"
+        "cmd": "^URF$|image/urf"
       },
       "priority": 40
     },

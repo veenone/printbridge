@@ -32,7 +32,7 @@
   "initHex": "",
   "finishHex": "",
   "match": {
-    "cmd": "^PWGRaster$"
+    "cmd": "^PWGRaster$|image/pwg-raster"
   },
   "priority": 50
 }

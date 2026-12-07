@@ -30,22 +30,22 @@ class MainActivity : Activity() {
         root.addView(printerCard)
 
         root.addView(Ui.section(this, "Print from"))
-        val tiles: List<Triple<String, String, () -> Unit>> = listOf(
-            Triple("📄", "Files", { pickFile() }), Triple("🖼️", "Pictures", { pickImages() }),
-            Triple("📷", "Camera", { camera() }), Triple("📋", "Clipboard", { clipboard() }),
-            Triple("🌐", "Web page", { web() }), Triple("☁️", "Google Drive", { drive() }))
+        // Text labels only: the source is named, not drawn, so the grid stays calm and reads at a glance.
+        val tiles: List<Pair<String, () -> Unit>> = listOf(
+            "Files" to { pickFile() }, "Pictures" to { pickImages() },
+            "Camera" to { camera() }, "Clipboard" to { clipboard() },
+            "Web page" to { web() }, "Google Drive" to { drive() })
         for (pair in tiles.chunked(3)) {
             val r = Ui.row(this)
             pair.forEachIndexed { i, t ->
                 val tile = Ui.column(this, 10).apply {
                     gravity = Gravity.CENTER
-                    background = Ui.shape(this@MainActivity, Ui.WHITE, 14, Ui.LINE)
-                    minimumHeight = dp(96); isClickable = true; isFocusable = true
-                    contentDescription = t.second
-                    setOnClickListener { t.third() }
+                    background = Ui.pressable(Ui.shape(this@MainActivity, Ui.SURFACE, 16))
+                    minimumHeight = dp(72); isClickable = true; isFocusable = true
+                    contentDescription = t.first
+                    setOnClickListener { t.second() }
                 }
-                tile.addView(Ui.text(this, t.first, 28f).apply { gravity = Gravity.CENTER })
-                tile.addView(Ui.text(this, t.second, 13f, Ui.TEXT, true).apply { gravity = Gravity.CENTER })
+                tile.addView(Ui.text(this, t.first.lowercase(), 15f, Ui.TEXT, true).apply { gravity = Gravity.CENTER })
                 r.addView(tile, Ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f, l = if (i == 0) 0 else dp(8)))
             }
             root.addView(r, Ui.lp(b = dp(8)))
@@ -70,8 +70,8 @@ class MainActivity : Activity() {
         printerCard.removeAllViews()
         val p = app.store.defaultPrinter()
         val open = { startActivity(Intent(this, PrintersActivity::class.java)) }
-        if (p == null) printerCard.addView(Ui.item(this, "No printer yet", "Tap to find one on Wi-Fi, Ethernet or USB", "Add", open))
-        else printerCard.addView(Ui.item(this, p.name, p.address() + "\n" + (app.drivers.get(p.driverId)?.name ?: "Driver chosen by printer"), "Change", open))
+        if (p == null) printerCard.addView(Ui.item(this, "No printer yet", "Tap to find one on Wi-Fi, Ethernet or USB", "Add", onClick = open))
+        else printerCard.addView(Ui.item(this, p.name, p.address() + "\n" + (app.drivers.get(p.driverId)?.name ?: "Driver chosen by printer"), "Change", onClick = open))
     }
 
     @Suppress("DEPRECATION")

@@ -5,6 +5,7 @@ import android.graphics.RectF
 import android.graphics.pdf.PdfDocument
 import com.printbridge.app.App
 import com.printbridge.app.core.Connection
+import com.printbridge.app.core.DebugLog
 import com.printbridge.app.core.Duplex
 import com.printbridge.app.core.HistoryItem
 import com.printbridge.app.core.Language
@@ -27,6 +28,7 @@ import com.printbridge.app.net.IppRequest
 import com.printbridge.app.net.IppResponse
 import com.printbridge.app.net.LprClient
 import com.printbridge.app.net.RawClient
+import com.printbridge.app.net.TlsRequired
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -45,7 +47,12 @@ object Detector {
 
     fun ipp(app: App, p: PrinterProfile): Pair<DeviceIdentity, IppResponse> {
         val client = IppClient({ app.binder.open(p.connection, it) }, p.tlsPin) { p.tlsPin = it }
-        val r = client.getAttributes(ippUri(p.protocol, p.host, p.port, p.path))
+        val r = try { client.getAttributes(ippUri(p.protocol, p.host, p.port, p.path)) } catch (e: TlsRequired) {
+            // The printer refuses plain IPP: remember that, so the saved profile talks ipps:// on the same port.
+            if (p.protocol != Protocol.IPP) throw e
+            p.protocol = Protocol.IPPS
+            client.getAttributes(ippUri(p.protocol, p.host, p.port, p.path))
+        }
         if (!r.ok && r.attrs.isEmpty()) throw IOException("Printer rejected the IPP query (status 0x%04x)".format(r.status))
         val formats = r.strings("document-format-supported").mapNotNull { MIME_CMD[it.lowercase()] }
         val raw = r.string("printer-device-id")
@@ -63,8 +70,10 @@ object Detector {
 /** Layout -> sheets -> printer language -> transport. One blocking call per job. */
 class PrintEngine(private val app: App) {
 
-    fun print(s: DocSession, p: PrinterProfile, l: LayoutConfig, progress: (String) -> Unit): PrintResult {
+    /** `progress` gets a stage message and how far the whole job is, 0..1. */
+    fun print(s: DocSession, p: PrinterProfile, l: LayoutConfig, progress: (String, Float) -> Unit): PrintResult {
         val spoolDir = File(app.cacheDir, "spool").apply { mkdirs() }
+        DebugLog.log(app, "print: ${p.name}, ${p.protocol}, ${p.connection}, driver '${p.driverId}', ${s.kind}")
         val spools = ArrayList<File>()
         var sheets = 0
         val result = try {
@@ -74,9 +83,15 @@ class PrintEngine(private val app: App) {
             val uri = Detector.ippUri(p.protocol, p.host, p.port, p.path)
             val client = IppClient({ app.binder.open(p.connection, it) }, p.tlsPin) { pin -> p.tlsPin = pin; app.store.putProfile(p) }
             var caps: IppResponse? = null
-            if (ipp) { progress("Contacting printer"); caps = client.getAttributes(uri) }
+            if (ipp) {
+                progress("Contacting printer", 0.05f)
+                DebugLog.log(app, "print: asking printer for capabilities at $uri")
+                caps = client.getAttributes(uri)
+                DebugLog.log(app, "print: capabilities answered, status 0x%04x".format(caps.status))
+            }
 
             val language = chooseLanguage(pack, caps) ?: throw IOException("No driver is bound to this printer. Open Printers and run Detect driver.")
+            DebugLog.log(app, "print: language ${language.name}")
             val color = l.color && (pack?.color ?: true) && colorOk(language, caps)
             val dpi = chooseDpi(language, l, pack, caps)
             val layout = l.copy(color = color)
@@ -105,7 +120,7 @@ class PrintEngine(private val app: App) {
                 jpeg = { page -> jpeg((page as BitmapPage).bitmap) })
 
             fun compose(i: Int, forPrinter: Boolean): Bitmap {
-                progress("Rendering sheet ${i + 1} of $sheets")
+                progress("Rendering sheet ${i + 1} of $sheets", 0.05f + 0.45f * (i + 1) / sheets)
                 return Compositor.sheet(src, groups[i], layout, dpi, rollDots, forPrinter)
             }
 
@@ -154,8 +169,8 @@ class PrintEngine(private val app: App) {
             for ((n, f) in spools.withIndex()) {
                 val label = if (spools.size > 1) " (${n + 1}/${spools.size})" else ""
                 val total = Math.max(1L, f.length())
-                val onBytes = { sent: Long -> progress("Sending$label ${sent * 100 / total}%") }
-                progress("Sending$label")
+                val onBytes = { sent: Long -> progress("Sending$label ${sent * 100 / total}%", 0.5f + 0.45f * sent / total) }
+                progress("Sending$label", 0.5f)
                 when (p.protocol) {
                     Protocol.IPP, Protocol.IPPS -> {
                         val r = client.printJob(uri, language.mime, s.title, f.length(), { req ->
@@ -169,6 +184,7 @@ class PrintEngine(private val app: App) {
                             val mode = if (color) "color" else "monochrome"
                             if (mode in modes) req.str(IppRequest.KEYWORD, "print-color-mode", mode)
                         }) { out -> copy(f, out, onBytes) }
+                        DebugLog.log(app, "print: printer replied to job, status 0x%04x".format(r.status))
                         if (!r.ok) throw IOException("Printer refused the job (IPP status 0x%04x %s)".format(r.status, r.string("status-message")).trim())
                     }
                     Protocol.RAW -> f.inputStream().use { RawClient.send(app.binder.socket(p.connection, p.host, p.port), it, onBytes) }
@@ -180,10 +196,12 @@ class PrintEngine(private val app: App) {
                     }
                 }
             }
+            DebugLog.log(app, "print: done, $sheets sheet(s)")
             PrintResult(true, "Sent $sheets sheet(s)" + (if (copies > 1) " x $copies" else "") + " as ${language.name} at $dpi dpi", sheets)
         } catch (e: OutOfMemoryError) {
             PrintResult(false, "Not enough memory at this quality. Lower the DPI in the layout editor.", sheets)
         } catch (e: Throwable) {
+            DebugLog.log(app, "print: failed: $e")
             PrintResult(false, e.message ?: e.toString(), sheets)
         } finally {
             spools.filter { it.parentFile == spoolDir }.forEach { it.delete() }

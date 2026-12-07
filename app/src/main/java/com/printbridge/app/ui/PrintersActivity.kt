@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.Bundle
 import android.widget.LinearLayout
 import com.printbridge.app.core.Connection
+import com.printbridge.app.core.DebugLog
 import com.printbridge.app.core.Paper
 import com.printbridge.app.core.PrinterProfile
 import com.printbridge.app.core.Protocol
@@ -58,23 +59,23 @@ class PrintersActivity : Activity() {
         val saved = app.store.profiles()
         val def = app.store.defaultPrinter()?.id
         list.addView(Ui.section(this, "Saved"))
-        if (saved.isEmpty()) list.addView(Ui.text(this, "Nothing saved yet. Pick a printer below.", 14f, Ui.MUTED).apply { setPadding(dp(4), 0, 0, dp(8)) })
+        if (saved.isEmpty()) list.addView(Ui.text(this, "Nothing saved yet. Pick a printer below.", 15f, Ui.MUTED).apply { setPadding(dp(4), 0, 0, dp(8)) })
         for (p in saved) {
             val driver = app.drivers.get(p.driverId)?.name ?: if (p.protocol == Protocol.IPP || p.protocol == Protocol.IPPS) "Driver chosen by printer" else "No driver"
-            list.addView(Ui.item(this, p.name, "${p.connection.name.lowercase().replaceFirstChar { it.uppercase() }} · ${p.address()}\n$driver",
+            list.addView(Ui.item(this, p.name, "${p.connection.name.lowercase().replaceFirstChar { it.uppercase() }}, ${p.address()}\n$driver",
                 if (p.id == def) "Default" else "") { menu(p) })
         }
 
         list.addView(Ui.section(this, "USB"))
         val usb = app.usb.printers().filter { d -> saved.none { it.protocol == Protocol.USB && it.usbVid == d.vendorId && it.usbPid == d.productId } }
-        if (usb.isEmpty()) list.addView(Ui.text(this, "Connect a printer with a USB-OTG cable and it appears here.", 14f, Ui.MUTED).apply { setPadding(dp(4), 0, 0, dp(8)) })
+        if (usb.isEmpty()) list.addView(Ui.text(this, "Connect a printer with a USB-OTG cable and it appears here.", 15f, Ui.MUTED).apply { setPadding(dp(4), 0, 0, dp(8)) })
         for (d in usb) list.addView(Ui.item(this, app.usb.describe(d), "USB %04x:%04x".format(d.vendorId, d.productId), "Add") { setupUsb(d) })
 
         val net = if (app.binder.has(Connection.ETHERNET) && app.binder.activeTransport() == Connection.ETHERNET) "Ethernet" else "Wi-Fi"
         list.addView(Ui.section(this, "Found on $net"))
         val fresh = found.values.filter { f -> saved.none { it.host == f.host } }
-        if (fresh.isEmpty()) list.addView(Ui.text(this, "Searching… The printer must be on the same network. If it does not show up, use Add by IP.", 14f, Ui.MUTED).apply { setPadding(dp(4), 0, 0, dp(8)) })
-        for (f in fresh) list.addView(Ui.item(this, f.name, "${f.protocol} · ${f.host}:${f.port}" + (f.identity?.let { "\n" + it.display } ?: ""), "Add") { setupNetwork(f) })
+        if (fresh.isEmpty()) list.addView(Ui.text(this, "Searching… The printer must be on the same network. If it does not show up, use Add by IP.", 15f, Ui.MUTED).apply { setPadding(dp(4), 0, 0, dp(8)) })
+        for (f in fresh) list.addView(Ui.item(this, f.name, "${f.protocol}, ${f.host}:${f.port}" + (f.identity?.let { "\n" + it.display } ?: ""), "Add") { setupNetwork(f) })
     }
 
     // ---- add flows ------------------------------------------------------------------------------
@@ -194,6 +195,7 @@ class PrintersActivity : Activity() {
     }
 
     private fun testPage(p: PrinterProfile) {
+        DebugLog.log(this, "test page: ${p.name}, ${p.protocol}, driver '${p.driverId}'")
         val pack = app.drivers.get(p.driverId)
         val rows = listOf("Printer" to p.name, "Address" to p.address(), "Connection" to p.connection.name, "Device ID" to p.deviceId.ifBlank { "not reported" },
             "Driver" to (pack?.let { "${it.name} v${it.version} (${it.language.name})" } ?: "chosen by printer"))

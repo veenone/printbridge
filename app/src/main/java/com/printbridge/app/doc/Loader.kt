@@ -12,6 +12,9 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.printbridge.app.App
+import android.os.Handler
+import android.os.Looper
+import com.printbridge.app.core.DebugLog
 import com.printbridge.app.core.LayoutConfig
 import com.printbridge.app.layout.LayoutMath
 import java.io.File
@@ -40,6 +43,8 @@ class DocSession(val id: String, var title: String, val kind: String, val dir: F
 /** HTML (or a live web page) -> paginated PDF using the system WebView. Main thread only. */
 object HtmlRenderer {
     private val live = HashSet<WebView>()
+    // Main-thread handler, not wv.postDelayed: a WebView never attached to a window never runs its own delayed posts.
+    private val main = Handler(Looper.getMainLooper())
 
     fun toPdf(ctx: Context, html: String, wMm: Float, hMm: Float, out: File, cb: (String?) -> Unit) {
         val wv = WebView(ctx.applicationContext)
@@ -51,15 +56,21 @@ object HtmlRenderer {
         val wPx = Math.round(wMm / 25.4f * 96); val hPx = Math.round(hMm / 25.4f * 96)
         wv.measure(View.MeasureSpec.makeMeasureSpec(wPx, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(hPx, View.MeasureSpec.EXACTLY))
         wv.layout(0, 0, wPx, hPx)
+        var finished = false
+        var loaded = false
+        // One exit for every path, and a watchdog: a WebView that never calls back must not leave the progress dialog up forever.
+        fun end(err: String?) { if (finished) return; finished = true; live.remove(wv); wv.destroy(); DebugLog.log(ctx, "html->pdf end: ${err ?: "ok"}"); cb(err) }
+        DebugLog.log(ctx, "html->pdf start: ${wPx}x${hPx}px, ${html.length} chars")
+        main.postDelayed({ end("Preparing the document took too long. Try again.") }, 30_000)
         wv.webViewClient = object : WebViewClient() {
-            var done = false
             override fun onPageFinished(v: WebView, url: String?) {
-                if (done) return
-                done = true
-                v.postDelayed({ export(v, wMm, hMm, out) { err -> live.remove(v); v.destroy(); cb(err) } }, 350)
+                if (loaded || finished) return
+                loaded = true
+                DebugLog.log(ctx, "html->pdf page loaded, exporting")
+                main.postDelayed({ export(v, wMm, hMm, out) { err -> end(err) } }, 350)
             }
             override fun onReceivedError(v: WebView, req: WebResourceRequest, err: WebResourceError) {
-                if (req.isForMainFrame && !done) { done = true; live.remove(v); cb("Could not lay out document: ${err.description}") }
+                if (req.isForMainFrame) end("Could not lay out document: ${err.description}")
             }
         }
         wv.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
