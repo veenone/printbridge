@@ -28,6 +28,7 @@ import com.printbridge.app.net.IppRequest
 import com.printbridge.app.net.IppResponse
 import com.printbridge.app.net.LprClient
 import com.printbridge.app.net.RawClient
+import com.printbridge.app.usb.IppUsb
 import com.printbridge.app.net.TlsRequired
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
@@ -76,12 +77,16 @@ class PrintEngine(private val app: App) {
         DebugLog.log(app, "print: ${p.name}, ${p.protocol}, ${p.connection}, driver '${p.driverId}', ${s.kind}")
         val spools = ArrayList<File>()
         var sheets = 0
+        var bridge: IppUsb? = null
         val result = try {
             val src = s.source ?: throw IOException("Document is not open")
             val pack = app.drivers.get(p.driverId)
-            val ipp = p.protocol == Protocol.IPP || p.protocol == Protocol.IPPS
-            val uri = Detector.ippUri(p.protocol, p.host, p.port, p.path)
-            val client = IppClient({ app.binder.open(p.connection, it) }, p.tlsPin) { pin -> p.tlsPin = pin; app.store.putProfile(p) }
+            val usbDev = if (p.protocol == Protocol.USB) app.usb.find(p.usbVid, p.usbPid) else null
+            usbDev?.let { DebugLog.log(app, "usb interfaces (class/subclass/protocol): ${app.usb.interfaces(it)}") }
+            bridge = usbDev?.takeIf { app.usb.hasPermission(it) }?.let { app.usb.ippBridge(it) }
+            val ipp = p.protocol == Protocol.IPP || p.protocol == Protocol.IPPS || bridge != null
+            val uri = if (bridge != null) "ipp://localhost/${p.path.trimStart('/')}" else Detector.ippUri(p.protocol, p.host, p.port, p.path)
+            val client = IppClient({ bridge?.open(it) ?: app.binder.open(p.connection, it) }, p.tlsPin) { pin -> p.tlsPin = pin; app.store.putProfile(p) }
             var caps: IppResponse? = null
             if (ipp) {
                 progress("Contacting printer", 0.05f)
@@ -173,7 +178,7 @@ class PrintEngine(private val app: App) {
                 val total = Math.max(1L, f.length())
                 val onBytes = { sent: Long -> progress("Sending$label ${sent * 100 / total}%", 0.5f + 0.45f * sent / total) }
                 progress("Sending$label", 0.5f)
-                when (p.protocol) {
+                when (if (bridge != null) Protocol.IPP else p.protocol) {   // IPP-USB printers take the IPP path over the bridge
                     Protocol.IPP, Protocol.IPPS -> {
                         val r = client.printJob(uri, language.mime, s.title, f.length(), { req ->
                             if (printerCopies && copies > 1) req.int(IppRequest.INTEGER, "copies", copies)
@@ -206,6 +211,7 @@ class PrintEngine(private val app: App) {
             DebugLog.log(app, "print: failed: $e")
             PrintResult(false, e.message ?: e.toString(), sheets)
         } finally {
+            bridge?.close()
             spools.filter { it.parentFile == spoolDir }.forEach { it.delete() }
         }
         record(s, p, l, result)

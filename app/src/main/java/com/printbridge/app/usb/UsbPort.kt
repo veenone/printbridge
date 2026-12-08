@@ -28,6 +28,17 @@ class UsbPort(ctx: Context) {
 
     fun hasPermission(d: UsbDevice): Boolean = usb.hasPermission(d)
 
+    /** Interface classes as class/subclass/protocol, for the debug log. */
+    fun interfaces(d: UsbDevice): String =
+        (0 until d.interfaceCount).joinToString(" ") { val i = d.getInterface(it); "%02x/%02x/%02x".format(i.interfaceClass, i.interfaceSubclass, i.interfaceProtocol) }
+
+    /** An IPP-USB bridge if the printer exposes that interface (class 7, subclass 1, protocol 4), else null. */
+    fun ippBridge(d: UsbDevice): IppUsb? {
+        val itf = (0 until d.interfaceCount).map { d.getInterface(it) }
+            .firstOrNull { it.interfaceClass == UsbConstants.USB_CLASS_PRINTER && it.interfaceSubclass == 1 && it.interfaceProtocol == 4 } ?: return null
+        return IppUsb(usb, d, itf)
+    }
+
     /** Shows the system "Allow PrintBridge to access the USB device?" dialog. */
     fun requestPermission(d: UsbDevice, cb: (Boolean) -> Unit) {
         if (usb.hasPermission(d)) { cb(true); return }
