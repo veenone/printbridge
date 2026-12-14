@@ -194,7 +194,24 @@ class PrintersActivity : Activity() {
         } else start()
     }
 
+    /** USB test: sends the Windows driver's own capture of a 10 cm black square, unchanged. Checks the link and paper feed. */
+    private fun usbRawTest(p: PrinterProfile) {
+        val d = app.usb.find(p.usbVid, p.usbPid) ?: return Ui.info(this, "USB", "Connect the printer first.")
+        if (!app.usb.hasPermission(d)) return Ui.info(this, "USB", "Tap the printer once to allow USB access, then try again.")
+        DebugLog.log(this, "usb raw test: driver capture black-square.prn")
+        val prog = Ui.Progress(this, "Sending driver test…")
+        app.io.execute {
+            val err = runCatching { assets.open("usb-test/black-square.prn").use { app.usb.send(d, it) { } } }.exceptionOrNull()
+            runOnUiThread {
+                prog.dismiss()
+                DebugLog.log(this, "usb raw test: " + (err?.toString() ?: "sent"))
+                Ui.info(this, "USB test", err?.message ?: "Sent. Check the paper: a 10 cm black square should print.")
+            }
+        }
+    }
+
     private fun testPage(p: PrinterProfile) {
+        if (p.protocol == Protocol.USB) return usbRawTest(p)
         DebugLog.log(this, "test page: ${p.name}, ${p.protocol}, driver '${p.driverId}'")
         val pack = app.drivers.get(p.driverId)
         val rows = listOf("Printer" to p.name, "Address" to p.address(), "Connection" to p.connection.name, "Device ID" to p.deviceId.ifBlank { "not reported" },
